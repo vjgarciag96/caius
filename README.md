@@ -1,6 +1,6 @@
 # Caius
 
-A personal Android browser built on the system WebView, made to customize everything and to learn how browsers work.
+A personal take on an Android browser, built on the system WebView.
 
 ## Stack
 
