@@ -7,6 +7,7 @@ A personal take on an Android browser, built on the system WebView.
 Open the project in Android Studio and press Run, or from the command line:
 
 ```sh
+./gradlew build               # the gate CI runs
 ./gradlew installDebug        # install on a connected device
 ./gradlew testDebugUnitTest   # unit tests
 ```
