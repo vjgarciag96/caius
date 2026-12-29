@@ -42,5 +42,5 @@ object UrlResolver {
         return search(text)
     }
 
-    fun search(query: String): String = SEARCH_URL + URLEncoder.encode(query, "UTF-8")
+    private fun search(query: String): String = SEARCH_URL + URLEncoder.encode(query, "UTF-8")
 }

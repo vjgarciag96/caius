@@ -29,8 +29,6 @@ class BrowserTab(context: Context) {
 
     var url by mutableStateOf("")
         private set
-    var title by mutableStateOf("")
-        private set
     var progress by mutableIntStateOf(100)
         private set
     var isLoading by mutableStateOf(false)
@@ -143,10 +141,6 @@ class BrowserTab(context: Context) {
     private inner class ChromeClient : WebChromeClient() {
         override fun onProgressChanged(view: WebView, newProgress: Int) {
             progress = newProgress
-        }
-
-        override fun onReceivedTitle(view: WebView, title: String?) {
-            this@BrowserTab.title = title.orEmpty()
         }
     }
 }
