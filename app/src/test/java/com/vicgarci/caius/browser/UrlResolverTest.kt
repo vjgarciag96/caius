@@ -52,6 +52,11 @@ class UrlResolverTest {
     }
 
     @Test
+    fun `host with a space in its path becomes a search`() {
+        assertEquals(UrlResolver.SEARCH_URL + "example.com%2Fa+b", UrlResolver.resolve("example.com/a b"))
+    }
+
+    @Test
     fun `about blank is loaded as typed`() {
         assertEquals("about:blank", UrlResolver.resolve("about:blank"))
     }

@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import java.net.URISyntaxException
 
 /**
  * One tab = one WebView plus the observable state the UI draws from it.
@@ -53,10 +54,21 @@ class BrowserTab(context: Context) {
         webChromeClient = ChromeClient()
     }
 
-    fun load(url: String) = webView.loadUrl(url)
-    fun goBack() = webView.goBack()
-    fun reload() = webView.reload()
-    fun stop() = webView.stopLoading()
+    fun load(url: String) {
+        webView.loadUrl(url)
+    }
+
+    fun goBack() {
+        webView.goBack()
+    }
+
+    fun reload() {
+        webView.reload()
+    }
+
+    fun stop() {
+        webView.stopLoading()
+    }
 
     /** Pauses JS timers, animations and media while the app is in the background. */
     fun pause() {
@@ -89,7 +101,7 @@ class BrowserTab(context: Context) {
             val uri = request.url
             return when (uri.scheme?.lowercase()) {
                 "http", "https", "about", "data", "javascript", "file" -> false
-                "intent" -> openIntentUri(view, uri)
+                "intent" -> openInBrowsableApp(view, uri)
                 else -> openExternally(view.context, Intent(Intent.ACTION_VIEW, uri))
             }
         }
@@ -109,17 +121,8 @@ class BrowserTab(context: Context) {
             syncNavigationState(view)
         }
 
-        /**
-         * `intent://` links are how websites ask Android to open an app,
-         * e.g. "open in the Maps app". Sanitized so a page can only reach
-         * apps that declare themselves browsable.
-         */
-        private fun openIntentUri(view: WebView, uri: Uri): Boolean {
-            val intent = try {
-                Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME)
-            } catch (e: Exception) {
-                return true
-            }
+        private fun openInBrowsableApp(view: WebView, uri: Uri): Boolean {
+            val intent = parseIntentUri(uri) ?: return true
             intent.addCategory(Intent.CATEGORY_BROWSABLE)
             intent.component = null
             intent.selector = null
@@ -130,10 +133,18 @@ class BrowserTab(context: Context) {
             return true
         }
 
+        private fun parseIntentUri(uri: Uri): Intent? = try {
+            Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME)
+        } catch (ignored: URISyntaxException) {
+            null
+        } catch (ignored: IllegalArgumentException) {
+            null
+        }
+
         private fun openExternally(context: Context, intent: Intent): Boolean = try {
             context.startActivity(intent)
             true
-        } catch (e: ActivityNotFoundException) {
+        } catch (ignored: ActivityNotFoundException) {
             false
         }
     }
