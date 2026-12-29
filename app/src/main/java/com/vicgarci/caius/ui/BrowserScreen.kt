@@ -65,7 +65,7 @@ fun BrowserScreen(modifier: Modifier = Modifier) {
             .fillMaxSize()
             .statusBarsPadding()
             .navigationBarsPadding()
-            .imePadding()
+            .imePadding(),
     ) {
         Toolbar(tab = tab, isEditing = isEditing, onEditingChange = { isEditing = it })
         if (tab.isLoading) {
@@ -136,12 +136,13 @@ private fun AddressField(
     TextField(
         value = if (isEditing) addressText else tab.url,
         onValueChange = { addressText = it },
-        modifier = modifier
-            .padding(horizontal = 4.dp)
-            .onFocusChanged { focus ->
-                if (focus.isFocused && !isEditing) addressText = tab.url
-                onEditingChange(focus.isFocused)
-            },
+        modifier =
+            modifier
+                .padding(horizontal = 4.dp)
+                .onFocusChanged { focus ->
+                    if (focus.isFocused && !isEditing) addressText = tab.url
+                    onEditingChange(focus.isFocused)
+                },
         singleLine = true,
         placeholder = { Text("Search or type URL") },
         leadingIcon = {
@@ -151,27 +152,33 @@ private fun AddressField(
                 modifier = Modifier.size(18.dp),
             )
         },
-        trailingIcon = if (isEditing && addressText.isNotEmpty()) {
-            {
-                IconButton(onClick = { addressText = "" }) {
-                    Icon(Icons.Filled.Close, contentDescription = "Clear")
+        trailingIcon =
+            if (isEditing && addressText.isNotEmpty()) {
+                {
+                    IconButton(onClick = { addressText = "" }) {
+                        Icon(Icons.Filled.Close, contentDescription = "Clear")
+                    }
                 }
-            }
-        } else null,
-        keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Uri,
-            imeAction = ImeAction.Go,
-            autoCorrectEnabled = false,
-        ),
-        keyboardActions = KeyboardActions(onGo = {
-            UrlResolver.resolve(addressText)?.let(tab::load)
-            focusManager.clearFocus()
-        }),
+            } else {
+                null
+            },
+        keyboardOptions =
+            KeyboardOptions(
+                keyboardType = KeyboardType.Uri,
+                imeAction = ImeAction.Go,
+                autoCorrectEnabled = false,
+            ),
+        keyboardActions =
+            KeyboardActions(onGo = {
+                UrlResolver.resolve(addressText)?.let(tab::load)
+                focusManager.clearFocus()
+            }),
         shape = RoundedCornerShape(24.dp),
-        colors = TextFieldDefaults.colors(
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-        ),
+        colors =
+            TextFieldDefaults.colors(
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+            ),
         textStyle = MaterialTheme.typography.bodyMedium,
     )
 }
@@ -193,9 +200,10 @@ private fun StopOrReloadButton(tab: BrowserTab, modifier: Modifier = Modifier) {
 private fun PageProgress(progress: Int, modifier: Modifier = Modifier) {
     LinearProgressIndicator(
         progress = { progress / 100f },
-        modifier = modifier
-            .fillMaxWidth()
-            .height(2.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(2.dp),
     )
 }
 

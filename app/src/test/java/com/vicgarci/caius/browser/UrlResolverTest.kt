@@ -5,7 +5,6 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class UrlResolverTest {
-
     @Test
     fun `blank input resolves to nothing`() {
         assertNull(UrlResolver.resolve("   "))

@@ -10,7 +10,6 @@ import java.net.URLEncoder
  * Pure Kotlin with no Android dependencies, so it is unit-testable on the JVM.
  */
 object UrlResolver {
-
     const val SEARCH_URL = "https://duckduckgo.com/?q="
     const val HOME_URL = "https://duckduckgo.com"
 

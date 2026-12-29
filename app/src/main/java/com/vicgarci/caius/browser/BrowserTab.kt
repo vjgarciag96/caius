@@ -27,7 +27,6 @@ import java.net.URISyntaxException
  * In milestone 2 a list of these becomes the tab model.
  */
 class BrowserTab(context: Context) {
-
     var url by mutableStateOf("")
         private set
     var progress by mutableIntStateOf(100)
@@ -40,19 +39,20 @@ class BrowserTab(context: Context) {
     val isSecure: Boolean get() = url.startsWith("https://")
 
     @SuppressLint("SetJavaScriptEnabled")
-    val webView: WebView = WebView(context).apply {
-        settings.apply {
-            javaScriptEnabled = true
-            domStorageEnabled = true // localStorage; many sites break without it
-            useWideViewPort = true // honour <meta name="viewport">
-            loadWithOverviewMode = true // zoom out non-mobile pages to fit
-            builtInZoomControls = true // pinch to zoom...
-            displayZoomControls = false // ...without the old +/- buttons
-            setSupportMultipleWindows(false) // popups open in this tab for now (milestone 4)
+    val webView: WebView =
+        WebView(context).apply {
+            settings.apply {
+                javaScriptEnabled = true
+                domStorageEnabled = true // localStorage; many sites break without it
+                useWideViewPort = true // honour <meta name="viewport">
+                loadWithOverviewMode = true // zoom out non-mobile pages to fit
+                builtInZoomControls = true // pinch to zoom...
+                displayZoomControls = false // ...without the old +/- buttons
+                setSupportMultipleWindows(false) // popups open in this tab for now (milestone 4)
+            }
+            webViewClient = Client()
+            webChromeClient = ChromeClient()
         }
-        webViewClient = Client()
-        webChromeClient = ChromeClient()
-    }
 
     fun load(url: String) {
         webView.loadUrl(url)
@@ -92,7 +92,6 @@ class BrowserTab(context: Context) {
     }
 
     private inner class Client : WebViewClient() {
-
         /**
          * Called when the page wants to navigate somewhere. Return false to let the
          * WebView load it, true if we handled it ourselves.
@@ -133,20 +132,22 @@ class BrowserTab(context: Context) {
             return true
         }
 
-        private fun parseIntentUri(uri: Uri): Intent? = try {
-            Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME)
-        } catch (ignored: URISyntaxException) {
-            null
-        } catch (ignored: IllegalArgumentException) {
-            null
-        }
+        private fun parseIntentUri(uri: Uri): Intent? =
+            try {
+                Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME)
+            } catch (ignored: URISyntaxException) {
+                null
+            } catch (ignored: IllegalArgumentException) {
+                null
+            }
 
-        private fun openExternally(context: Context, intent: Intent): Boolean = try {
-            context.startActivity(intent)
-            true
-        } catch (ignored: ActivityNotFoundException) {
-            false
-        }
+        private fun openExternally(context: Context, intent: Intent): Boolean =
+            try {
+                context.startActivity(intent)
+                true
+            } catch (ignored: ActivityNotFoundException) {
+                false
+            }
     }
 
     private inner class ChromeClient : WebChromeClient() {
