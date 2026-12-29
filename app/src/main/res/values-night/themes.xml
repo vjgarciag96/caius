@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.Caius" parent="android:Theme.Material.NoActionBar" />
+</resources>

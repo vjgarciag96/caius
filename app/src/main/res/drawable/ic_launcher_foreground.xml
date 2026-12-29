@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A dark-matter orb wrapped in a three-part energy ring. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- aura -->
+    <path android:pathData="M22,54a32,32 0,1 1,64 0a32,32 0,1 1,-64 0z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="54"
+                android:centerY="54"
+                android:gradientRadius="32">
+                <item android:offset="0.6" android:color="#CC8A2BE2" />
+                <item android:offset="1" android:color="#008A2BE2" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- the orb -->
+    <path android:pathData="M32,54a22,22 0,1 1,44 0a22,22 0,1 1,-44 0z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="46"
+                android:centerY="45"
+                android:gradientRadius="32">
+                <item android:offset="0" android:color="#FF3B2A4D" />
+                <item android:offset="0.55" android:color="#FF0B0612" />
+                <item android:offset="1" android:color="#FF000000" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- rim light -->
+    <path
+        android:pathData="M32,54a22,22 0,1 1,44 0a22,22 0,1 1,-44 0z"
+        android:strokeWidth="1.2"
+        android:strokeColor="#99C084FC" />
+
+    <!-- specular glint -->
+    <path
+        android:pathData="M40,44a5,3 0,1 1,10 0a5,3 0,1 1,-10 0z"
+        android:fillColor="#33FFFFFF" />
+
+    <!-- three-part energy ring -->
+    <path
+        android:pathData="M58.69,27.41A27,27 0,0 1,79.37 63.23M74.68,71.36A27,27 0,0 1,33.32 71.36M28.63,63.23A27,27 0,0 1,49.31 27.41"
+        android:strokeWidth="3"
+        android:strokeColor="#FFB266FF"
+        android:strokeLineCap="round" />
+</vector>
