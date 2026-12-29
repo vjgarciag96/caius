@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.detekt)
 }
 
 android {
@@ -25,6 +26,12 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    lint {
+        warningsAsErrors = true
+        abortOnError = true
+        checkTestSources = true
+        disable += setOf("GradleDependency", "AndroidGradlePluginVersion", "NewerVersionAvailable")
+    }
     buildFeatures {
         compose = true
         buildConfig = true
@@ -33,6 +40,25 @@ android {
 
 kotlin {
     jvmToolchain(17)
+    compilerOptions {
+        allWarningsAsErrors = true
+        extraWarnings = true
+    }
+}
+
+detekt {
+    buildUponDefaultConfig = true
+    allRules = true
+    config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+    source.from(
+        "build.gradle.kts",
+        rootProject.file("build.gradle.kts"),
+        rootProject.file("settings.gradle.kts"),
+    )
+}
+
+tasks.named("check") {
+    dependsOn("detektMain", "detektTest")
 }
 
 dependencies {
@@ -49,4 +75,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
+
+    detektPlugins(libs.compose.rules.detekt)
+    detektPlugins(libs.detekt.rules.ktlint.wrapper)
 }
