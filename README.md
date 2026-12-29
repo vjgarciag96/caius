@@ -2,12 +2,6 @@
 
 A personal take on an Android browser, built on the system WebView.
 
-## Stack
-
-- Kotlin + Jetpack Compose
-- Android System WebView, with `androidx.webkit` for newer features
-- minSdk 26, targetSdk 36
-
 ## Build and run
 
 Open the project in Android Studio and press Run, or from the command line:
