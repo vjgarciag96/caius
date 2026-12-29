@@ -37,8 +37,6 @@ class BrowserTab(context: Context) {
         private set
     var canGoBack by mutableStateOf(false)
         private set
-    var canGoForward by mutableStateOf(false)
-        private set
 
     val isSecure: Boolean get() = url.startsWith("https://")
 
@@ -59,7 +57,6 @@ class BrowserTab(context: Context) {
 
     fun load(url: String) = webView.loadUrl(url)
     fun goBack() = webView.goBack()
-    fun goForward() = webView.goForward()
     fun reload() = webView.reload()
     fun stop() = webView.stopLoading()
 
@@ -82,7 +79,6 @@ class BrowserTab(context: Context) {
     private fun syncNavigationState(view: WebView) {
         url = view.url.orEmpty()
         canGoBack = view.canGoBack()
-        canGoForward = view.canGoForward()
     }
 
     private inner class Client : WebViewClient() {
