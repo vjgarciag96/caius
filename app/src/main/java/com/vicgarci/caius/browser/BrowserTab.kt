@@ -147,6 +147,8 @@ class BrowserTab(context: Context) {
                 true
             } catch (ignored: ActivityNotFoundException) {
                 false
+            } catch (ignored: SecurityException) {
+                false
             }
     }
 
