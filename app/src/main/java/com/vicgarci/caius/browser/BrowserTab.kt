@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import java.net.URISyntaxException
 
 /**
  * One tab = one WebView plus the observable state the UI draws from it.
@@ -26,10 +27,7 @@ import androidx.compose.runtime.setValue
  * In milestone 2 a list of these becomes the tab model.
  */
 class BrowserTab(context: Context) {
-
     var url by mutableStateOf("")
-        private set
-    var title by mutableStateOf("")
         private set
     var progress by mutableIntStateOf(100)
         private set
@@ -37,31 +35,40 @@ class BrowserTab(context: Context) {
         private set
     var canGoBack by mutableStateOf(false)
         private set
-    var canGoForward by mutableStateOf(false)
-        private set
 
     val isSecure: Boolean get() = url.startsWith("https://")
 
     @SuppressLint("SetJavaScriptEnabled")
-    val webView: WebView = WebView(context).apply {
-        settings.apply {
-            javaScriptEnabled = true
-            domStorageEnabled = true // localStorage; many sites break without it
-            useWideViewPort = true // honour <meta name="viewport">
-            loadWithOverviewMode = true // zoom out non-mobile pages to fit
-            builtInZoomControls = true // pinch to zoom...
-            displayZoomControls = false // ...without the old +/- buttons
-            setSupportMultipleWindows(false) // popups open in this tab for now (milestone 4)
+    val webView: WebView =
+        WebView(context).apply {
+            settings.apply {
+                javaScriptEnabled = true
+                domStorageEnabled = true // localStorage; many sites break without it
+                useWideViewPort = true // honour <meta name="viewport">
+                loadWithOverviewMode = true // zoom out non-mobile pages to fit
+                builtInZoomControls = true // pinch to zoom...
+                displayZoomControls = false // ...without the old +/- buttons
+                setSupportMultipleWindows(false) // popups open in this tab for now (milestone 4)
+            }
+            webViewClient = Client()
+            webChromeClient = ChromeClient()
         }
-        webViewClient = Client()
-        webChromeClient = ChromeClient()
+
+    fun load(url: String) {
+        webView.loadUrl(url)
     }
 
-    fun load(url: String) = webView.loadUrl(url)
-    fun goBack() = webView.goBack()
-    fun goForward() = webView.goForward()
-    fun reload() = webView.reload()
-    fun stop() = webView.stopLoading()
+    fun goBack() {
+        webView.goBack()
+    }
+
+    fun reload() {
+        webView.reload()
+    }
+
+    fun stop() {
+        webView.stopLoading()
+    }
 
     /** Pauses JS timers, animations and media while the app is in the background. */
     fun pause() {
@@ -82,11 +89,9 @@ class BrowserTab(context: Context) {
     private fun syncNavigationState(view: WebView) {
         url = view.url.orEmpty()
         canGoBack = view.canGoBack()
-        canGoForward = view.canGoForward()
     }
 
     private inner class Client : WebViewClient() {
-
         /**
          * Called when the page wants to navigate somewhere. Return false to let the
          * WebView load it, true if we handled it ourselves.
@@ -95,7 +100,7 @@ class BrowserTab(context: Context) {
             val uri = request.url
             return when (uri.scheme?.lowercase()) {
                 "http", "https", "about", "data", "javascript", "file" -> false
-                "intent" -> openIntentUri(view, uri)
+                "intent" -> openInBrowsableApp(view, uri)
                 else -> openExternally(view.context, Intent(Intent.ACTION_VIEW, uri))
             }
         }
@@ -115,17 +120,8 @@ class BrowserTab(context: Context) {
             syncNavigationState(view)
         }
 
-        /**
-         * `intent://` links are how websites ask Android to open an app,
-         * e.g. "open in the Maps app". Sanitized so a page can only reach
-         * apps that declare themselves browsable.
-         */
-        private fun openIntentUri(view: WebView, uri: Uri): Boolean {
-            val intent = try {
-                Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME)
-            } catch (e: Exception) {
-                return true
-            }
+        private fun openInBrowsableApp(view: WebView, uri: Uri): Boolean {
+            val intent = parseIntentUri(uri) ?: return true
             intent.addCategory(Intent.CATEGORY_BROWSABLE)
             intent.component = null
             intent.selector = null
@@ -136,21 +132,29 @@ class BrowserTab(context: Context) {
             return true
         }
 
-        private fun openExternally(context: Context, intent: Intent): Boolean = try {
-            context.startActivity(intent)
-            true
-        } catch (e: ActivityNotFoundException) {
-            false
-        }
+        private fun parseIntentUri(uri: Uri): Intent? =
+            try {
+                Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME)
+            } catch (ignored: URISyntaxException) {
+                null
+            } catch (ignored: IllegalArgumentException) {
+                null
+            }
+
+        private fun openExternally(context: Context, intent: Intent): Boolean =
+            try {
+                context.startActivity(intent)
+                true
+            } catch (ignored: ActivityNotFoundException) {
+                false
+            } catch (ignored: SecurityException) {
+                false
+            }
     }
 
     private inner class ChromeClient : WebChromeClient() {
         override fun onProgressChanged(view: WebView, newProgress: Int) {
             progress = newProgress
-        }
-
-        override fun onReceivedTitle(view: WebView, title: String?) {
-            this@BrowserTab.title = title.orEmpty()
         }
     }
 }

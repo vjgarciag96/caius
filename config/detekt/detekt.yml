@@ -1,0 +1,32 @@
+# Every rule is on (allRules) and every finding fails the build.
+# Each entry below is a deviation from that, with the reason for it.
+
+comments:
+  # Code should read without comments, so none of the Undocumented* rules apply.
+  UndocumentedPublicClass:
+    active: false
+  UndocumentedPublicFunction:
+    active: false
+  UndocumentedPublicProperty:
+    active: false
+
+naming:
+  # Composables are PascalCase.
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+  # Test names are backtick sentences.
+  FunctionNameMaxLength:
+    excludes: ['**/test/**']
+  # canGoBack mirrors the platform's WebView.canGoBack() and reads as a capability.
+  BooleanPropertyNaming:
+    allowedPattern: '^(is|has|are|can)'
+
+ktlint:
+  # The wrapper defaults to intellij_idea.
+  code_style: 'ktlint_official'
+  # Composables are PascalCase. ktlint's rule is separate from detekt's.
+  FunctionName:
+    ignoreAnnotated: ['Composable']
+  # Stops two ktlint_official rules fighting over expression bodies; auto-correct otherwise never settles.
+  FunctionSignature:
+    functionBodyExpressionWrapping: 'multiline'
