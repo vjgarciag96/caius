@@ -60,6 +60,10 @@ fun BrowserScreen(modifier: Modifier = Modifier) {
         if (isEditing) focusManager.clearFocus() else tab.goBack()
     }
 
+    fun loadTypedAddress(text: String) {
+        UrlResolver.resolve(text)?.let(tab::load)
+    }
+
     Column(
         modifier
             .fillMaxSize()
@@ -67,7 +71,12 @@ fun BrowserScreen(modifier: Modifier = Modifier) {
             .navigationBarsPadding()
             .imePadding(),
     ) {
-        Toolbar(tab = tab, isEditing = isEditing, onEditingChange = { isEditing = it })
+        Toolbar(
+            tab = tab,
+            isEditing = isEditing,
+            onEditingChange = { isEditing = it },
+            onSubmit = ::loadTypedAddress,
+        )
         if (tab.isLoading) {
             PageProgress(progress = tab.progress)
         }
@@ -96,6 +105,7 @@ private fun Toolbar(
     tab: BrowserTab,
     isEditing: Boolean,
     onEditingChange: (Boolean) -> Unit,
+    onSubmit: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier = modifier, color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
@@ -114,6 +124,7 @@ private fun Toolbar(
                 tab = tab,
                 isEditing = isEditing,
                 onEditingChange = onEditingChange,
+                onSubmit = onSubmit,
                 modifier = Modifier.weight(1f),
             )
             if (!isEditing) {
@@ -128,6 +139,7 @@ private fun AddressField(
     tab: BrowserTab,
     isEditing: Boolean,
     onEditingChange: (Boolean) -> Unit,
+    onSubmit: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
@@ -170,7 +182,7 @@ private fun AddressField(
             ),
         keyboardActions =
             KeyboardActions(onGo = {
-                UrlResolver.resolve(addressText)?.let(tab::load)
+                onSubmit(addressText)
                 focusManager.clearFocus()
             }),
         shape = RoundedCornerShape(24.dp),
