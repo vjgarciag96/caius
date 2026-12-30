@@ -30,6 +30,7 @@ android {
         warningsAsErrors = true
         abortOnError = true
         checkTestSources = true
+        // Newer-version checks change with upstream releases, not with our code.
         disable += setOf("GradleDependency", "AndroidGradlePluginVersion", "NewerVersionAvailable")
     }
     buildFeatures {

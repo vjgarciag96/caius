@@ -1,15 +1,12 @@
 # Every rule is on (allRules) and every finding fails the build.
 # Each entry below is a deviation from that, with the reason for it.
-# Change a rule only here, with a one-line reason. No baselines, no @Suppress.
 
 comments:
-  # Code should read without comments.
+  # Code should read without comments, so none of the Undocumented* rules apply.
   UndocumentedPublicClass:
     active: false
-  # Code should read without comments.
   UndocumentedPublicFunction:
     active: false
-  # Code should read without comments.
   UndocumentedPublicProperty:
     active: false
 
