@@ -21,7 +21,7 @@ object UrlResolver {
     private val hostLike = Regex("""^[^\s/?#:]+\.[a-zA-Z]{2,}(:\d+)?([/?#].*)?$""")
 
     // localhost, localhost:3000/path
-    private val localhost = Regex("^localhost(:\\d+)?([/?#].*)?$", RegexOption.IGNORE_CASE)
+    private val localhost = Regex("""^localhost(:\d+)?([/?#].*)?$""", RegexOption.IGNORE_CASE)
 
     // 192.168.1.10, 10.0.2.2:8080/path
     private val ipv4 = Regex("""^(\d{1,3}\.){3}\d{1,3}(:\d+)?([/?#].*)?$""")
